@@ -1,5 +1,5 @@
 // ============================================================
-//  BETA — MOTOR DE ENGANCHE
+//  MOTOR DE ENGANCHE (pestaña Cierre, estadísticas, logros)
 //  Todo se calcula en el navegador con los datos que YA existen
 //  (data.js + Supabase). No crea tablas nuevas ni escribe nada.
 //  Se carga DESPUES de app.js y reutiliza sus helpers globales.
@@ -8,10 +8,8 @@
   const MAXUSE = 4;
 
   // ============================================================
-  //  INTERRUPTOR DE SOLO LECTURA (apagado por decisión del organizador)
-  //  La beta comparte la MISMA base que la app estable, así que las
-  //  selecciones se guardan una sola vez y se ven en las dos versiones.
-  //  Si algún día quieres congelar la beta, pon READ_ONLY: true en
+  //  INTERRUPTOR DE SOLO LECTURA
+  //  Para congelar la app (p. ej. temporada terminada) pon READ_ONLY: true en
   //  config.js y esto bloquea toda escritura sin tocar la lectura.
   // ============================================================
   const RO = !!(window.FF1_CONFIG && window.FF1_CONFIG.READ_ONLY);
@@ -20,7 +18,7 @@
       .forEach(m => {
         if (typeof Store[m] !== "function") return;
         Store[m] = async function () {
-          toast("🧪 La beta es de solo lectura — nada se guardó. Usa la versión estable.", "err");
+          toast("🔒 La app está en solo lectura — nada se guardó.", "err");
           return false;
         };
       });
@@ -292,14 +290,6 @@
   // ============================================================
   //  VISTAS
   // ============================================================
-  function betaBar() {
-    const d = el("div", "betabar");
-    d.innerHTML = `<span>🧪 <b>Versión BETA</b> — misma base que la app normal: tus pilotos se guardan
-      una sola vez y se ven en las dos versiones. Pruébala y dinos qué te parece.</span>
-      <span class="spacer"></span><a href="../">← ir a la versión estable</a>`;
-    return d;
-  }
-
   function lightFor(f) {
     if (f.R === 0) return { cls: "done", txt: "Todo enviado", icon: "✅" };
     if (f.short > 0) return { cls: "locked", txt: `Sin salida: te faltarán ${f.short}`, icon: "⛔" };
@@ -668,7 +658,6 @@
   // --- VISTA NUEVA: pestaña "Cierre" ---
   function viewStats(v) {
     clearCache();
-    v.appendChild(betaBar());
     v.appendChild(countdownBanner());   // es la portada: el cierre de inscripcion va hasta arriba
     closingCard(v);
     myViabilityCard(v);
@@ -688,7 +677,6 @@
   const _tabla = window.viewTabla;
   window.viewTabla = function (v) {
     clearCache();
-    v.appendChild(betaBar());
     _tabla(v);
   };
 

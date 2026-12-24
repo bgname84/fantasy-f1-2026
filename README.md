@@ -5,8 +5,7 @@ calculas los puntos **una sola vez** (capturas resultados) y la app calcula auto
 los puntos de los 28 jugadores, valida las reglas, actualiza el ranking y la disponibilidad
 de pilotos.
 
-Hecha con HTML/JS puro — **sin instalar nada**. Toda la historia 2026 (Australia → Barcelona)
-ya viene importada y verificada contra tu Excel original.
+Hecha con HTML/JS puro — **sin instalar nada**. La temporada 2026 completa ya viene incluida.
 
 ---
 
@@ -18,7 +17,9 @@ ya viene importada y verificada contra tu Excel original.
 - **🔒 Bloqueo automático** — al pasar la hora de cierre, los jugadores **ya no pueden** tocar
   sus pilotos; solo el administrador puede hacer cambios.
 - **🔑 Acceso por jugador** — cada quien entra con su **nombre + código** y solo puede editar
-  **sus** pilotos (ver `CREDENCIALES.md`).
+  **sus** pilotos .
+- **🔮 Cierre** — portada: contador al cierre, quién falta por enviar, viabilidad de tus usos,
+  duelos, logros, récords y texto para compartir.
 - **🏆 Tabla** — ranking general, podio con premios (60/30/10%) y desglose por carrera.
 - **🏎️ Mi equipo** — cada jugador elige sus pilotos para la próxima carrera. La app:
   - bloquea **compañeros de equipo** en la misma carrera,
@@ -49,14 +50,14 @@ ya viene importada y verificada contra tu Excel original.
 
 - Cada jugador entra eligiendo **su nombre** + el **código** que le corresponde.
   La lista completa está en `CREDENCIALES.md` — repártela en privado por el chat.
-- El **administrador** (tú) entra con cualquier nombre y luego pulsa **🔧 admin** e ingresa
-  el código de admin (`f1-2026` por defecto; cámbialo en `app/config.js`).
+- Los **administradores** (códigos en `ADMINS` de `config.js`: BG y FV) entran con su propio
+  nombre y clave y tienen admin automático.
 - Los códigos son un control de acceso **ligero** (apropiado para una liga de amigos), no
-  seguridad bancaria: viven en `app/auth.js`. Si quieres puedes cambiarlos ahí.
+  seguridad bancaria: viven en `auth.js`. Si quieres puedes cambiarlos ahí.
 
 ## Horarios y cierre de inscripción
 
-Los horarios oficiales 2026 están en `app/schedule.js` (en UTC; la app los muestra en CDMX).
+Los horarios oficiales 2026 están en `schedule.js` (en UTC; la app los muestra en CDMX).
 El cierre de inscripción de cada carrera es el inicio de la **Clasificación** (o de la
 **Clasificación Sprint** en fines de semana sprint: Inglaterra, Holanda y Singapur de aquí en
 adelante). El administrador puede ajustar tiempos en `schedule.js` si la FIA mueve un horario.
@@ -64,7 +65,7 @@ adelante). El administrador puede ajustar tiempos en `schedule.js` si la FIA mue
 ## Cómo usarla
 
 ### Opción A — Probarla ya (modo local)
-Abre `app/index.html` en el navegador (doble clic). Los datos se guardan en **ese**
+Abre `index.html` en el navegador (doble clic). Los datos se guardan en **ese**
 navegador. Perfecto para ti solo o para probar.
 
 ### Opción B — Compartida online (recomendada: cada jugador entra sus picks)
@@ -77,12 +78,12 @@ y subir la carpeta `app/` a la web (GitHub Pages). 10 minutos:
    3. En **Project Settings → API** copia el **Project URL** y la **anon public key**.
 
 **2. Conecta la app**
-   Edita `app/config.js` y pega tus valores:
+   Edita `config.js` y pega tus valores:
    ```js
    window.FF1_CONFIG = {
      SUPABASE_URL: "https://TU-PROYECTO.supabase.co",
      SUPABASE_ANON_KEY: "eyJhbGc...",
-     ADMIN_PASSCODE: "elige-un-codigo",   // solo tú lo sabes
+     ADMINS: ["BG", "FV"],
    };
    ```
 
@@ -118,18 +119,18 @@ y subir la carpeta `app/` a la web (GitHub Pages). 10 minutos:
 ## Estructura del proyecto
 
 ```
-fantasy-f1/
-├── app/                  ← esto es lo que se publica
-│   ├── index.html
-│   ├── styles.css
-│   ├── app.js            ← lógica y vistas
-│   ├── store.js          ← guardado (local o Supabase)
-│   ├── config.js         ← tu configuración
-│   └── data.js           ← historia 2026 importada del Excel (no editar a mano)
-├── supabase/schema.sql   ← base de datos del modo compartido
-├── data/                 ← JSON intermedios de la importación
-└── README.md
+index.html · styles.css · engage.css
+app.js      ← lógica y vistas base
+engage.js   ← pestaña Cierre, estadísticas, logros
+store.js    ← guardado (local o Supabase); si la base no responde muestra data.js
+config.js   ← configuración (Supabase, admins, sustitutos, solo lectura)
+auth.js     ← códigos de acceso
+schedule.js ← horarios oficiales
+data.js     ← temporada 2026 completa (no editar a mano)
+backup/2026 ← copia de las tablas de Supabase al cierre de temporada
+supabase/schema.sql
+CLAUDE.md   ← guía para trabajar el repo con Claude
 ```
 
-Los totales de las 7 carreras ya jugadas fueron verificados uno a uno contra la pestaña
-*Puntos* de tu Excel: coinciden exactamente.
+La temporada 2026 completa (23 carreras) va incluida en `data.js`, así que la app muestra la
+tabla final aunque la base de datos esté pausada o sin conexión.
