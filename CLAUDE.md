@@ -40,6 +40,7 @@ Lectura/corrección por REST: `<SUPABASE_URL>/rest/v1/<tabla>` con `apikey` y `A
 - Probar: `python3 -m http.server` en la raíz y abrir `http://localhost:8000`.
 - Antes de hacer push: `node --check` a cada `.js` y confirmar que la Tabla sigue dando los mismos totales.
 - Nunca borrar ni reescribir filas de Supabase sin que Belisario lo apruebe. Correcciones puntuales, sí, cuando las pida.
+- `index.html` carga los `.js` y `.css` con `?v=FECHA` para que nadie se quede con archivos viejos en caché: **al cambiar cualquier `.js` o `.css`, sube esa fecha en todas las etiquetas**.
 - Cambios chicos y reversibles; un commit por tema; mensajes en español.
 - El grupo de WhatsApp "F1 Fantasy" es la fuente para saber si un pick llegó a tiempo (✅ de Fede = aceptado).
 
