@@ -162,14 +162,25 @@
       (rs.data || []).forEach(r => { ov.results[r.race] = ov.results[r.race] || {}; ov.results[r.race][r.driver] = r.data; });
       (rm.data || []).forEach(r => { ov.raceMeta[r.race] = r.data; });
       (pm.data || []).forEach(r => { ov.payments[r.player] = r.data; });
-      overlay = ov;
+      // Si la base no responde (proyecto pausado, sin red) NO se pisa lo que ya
+      // habia: la app sigue mostrando la temporada que viaja en data.js.
+      const failed = [pk, rs, rm, pm].some(x => x.error);
+      api.offline = failed;
+      if (!failed) overlay = ov;
     }
-    return {
+    const api = {
       mode: "supabase",
+      offline: false,
       async init() {
+        api.offline = true;            // hasta que el primer pull salga bien
         await loadLib();
         sb = window.supabase.createClient(url, key);
-        await pull();
+        // No esperar para siempre: si la base tarda, se arranca con data.js y el
+        // pull termina en segundo plano (al llegar, refresca la pantalla).
+        await Promise.race([
+          pull().then(() => listeners.forEach(f => f())),
+          new Promise(res => setTimeout(res, 7000)),
+        ]);
         const refresh = async () => { await pull(); listeners.forEach(f => f()); };
         ["picks", "results", "race_meta", "payments"].forEach(t =>
           sb.channel("rt_" + t).on("postgres_changes", { event: "*", schema: "public", table: t }, refresh).subscribe());
@@ -207,6 +218,7 @@
         await pull(); listeners.forEach(f => f());
       },
     };
+    return api;
   }
 
   const cfg = window.FF1_CONFIG || {};

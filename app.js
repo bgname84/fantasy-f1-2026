@@ -9,7 +9,7 @@ let viewAsPlayer = localStorage.getItem("ff1_view_player") === "1"; // admin vie
 let admin = false;                                       // se calcula en render() según whitelist
 const ADMINS = (window.FF1_CONFIG && window.FF1_CONFIG.ADMINS) || [];
 const canBeAdmin = code => ADMINS.includes(code);
-let tab = "tabla";
+let tab = "stats";   // la beta abre en "Cierre"
 let ui = { equipoRace: null, equipoPlayer: null, resRace: null, pilotosAll: false };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -510,7 +510,8 @@ function render() {
   const v = $("#view"); v.innerHTML = "";
   if (!user) { showLogin(); return; }
   $("#loginModal").hidden = true;   // garantiza ocultar el modal cuando ya hay usuario
-  ({ tabla: viewTabla, equipo: viewEquipo, pilotos: viewPilotos, resultados: viewResultados, pagos: viewPagos }[tab])(v);
+  const VIEWS = Object.assign({ tabla: viewTabla, equipo: viewEquipo, pilotos: viewPilotos, resultados: viewResultados, pagos: viewPagos }, window.FF1_VIEWS || {});
+  (VIEWS[tab] || VIEWS.tabla)(v);
 }
 
 function renderWho() {
@@ -1339,5 +1340,6 @@ setInterval(updateCountdowns, 1000);
   try { await Store.init(); }
   catch (e) { console.error(e); toast("Error de conexión, usando modo local", "err"); }
   render();
-  if (Store.isShared) toast("Conectado en modo compartido ✔", "ok");
+  if (Store.isShared && Store.offline) toast("Sin conexión a la base: se muestra la temporada guardada", "err");
+  else if (Store.isShared) toast("Conectado en modo compartido ✔", "ok");
 })();
