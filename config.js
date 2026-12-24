@@ -23,10 +23,10 @@ window.FF1_CONFIG = {
   // guardados) y solo cambia la ETIQUETA que ve la gente. El admin la cambia desde
   // Resultados -> Pilotos sustituidos, sin tocar nada de lo ya guardado.
   // Vacio = cada asiento se muestra con el nombre de su titular.
-  // Haas dio de baja a Ocon el 31-oct-2026; su asiento lo manejó un sustituto.
+  // Ejemplo 2026: SEATS: { "Esteban Ocon": { current: "Camara" } }
   // Esta es la etiqueta de respaldo; la que manda es la guardada desde la app
-  // (Resultados -> "Pilotos sustituidos").
-  SEATS: { "Esteban Ocon": { current: "Camara" } },
+  // (Resultados -> "Pilotos sustituidos"). 2027 arranca sin sustitutos.
+  SEATS: {},
   // Solo lectura: true bloquea toda escritura (picks, resultados, pagos) sin
   // tocar la lectura. Útil para congelar una temporada terminada.
   READ_ONLY: false,

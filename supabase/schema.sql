@@ -1,8 +1,10 @@
 -- ============================================================
 --  Fantasy F1 2026 — esquema para modo COMPARTIDO (Supabase)
 --  Pega y ejecuta todo esto en  Supabase > SQL Editor.
---  Guarda solo los CAMBIOS nuevos; la historia 2026 ya viaja
---  embebida en data.js, igual para todos.
+--  Guarda solo los CAMBIOS nuevos sobre la semilla de data.js.
+--  Desde 2027 las llaves llevan el año por delante ("2027:BAHREIN",
+--  "2027:BG"); las filas sin prefijo son de 2026 (archivo /2026/).
+--  race_meta guarda además "__roster__" y "__prefs__" (compartidas).
 -- ============================================================
 
 create table if not exists picks (
