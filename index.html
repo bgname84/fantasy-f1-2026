@@ -6,12 +6,15 @@
 <meta name="theme-color" content="#e10600">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Fantasy F1 2026</title>
+<title>Fantasy F1 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2026-12-24b">
-<link rel="stylesheet" href="engage.css?v=2026-12-24b">
+<link rel="stylesheet" href="styles.css?v=2026-12-24c">
+<link rel="stylesheet" href="engage.css?v=2026-12-24c">
+<link rel="stylesheet" href="themes.css?v=2026-12-24c">
+<script>/* aplica el tema guardado antes de pintar, para que no parpadee */
+try{document.documentElement.dataset.theme=localStorage.getItem("ff1_theme")||"boxes"}catch(e){document.documentElement.dataset.theme="boxes"}</script>
 </head>
 <body>
 <header class="topbar">
@@ -19,7 +22,7 @@
     <span class="bolt">🏁</span>
     <div>
       <div class="brand-title">FANTASY F1</div>
-      <div class="brand-sub">Temporada 2026</div>
+      <div class="brand-sub">Temporada 2027</div>
     </div>
   </div>
   <div class="who" id="whoBox"></div>
@@ -32,6 +35,7 @@
   <button data-tab="pilotos"><span class="ti">📊</span><span class="tl">Pilotos</span></button>
   <button data-tab="resultados"><span class="ti">🧮</span><span class="tl">Resultados</span></button>
   <button data-tab="pagos"><span class="ti">💵</span><span class="tl">Pagos</span></button>
+  <button data-tab="resumen"><span class="ti">📜</span><span class="tl">2026</span></button>
   <button data-tab="usuarios" id="tabUsuarios" hidden><span class="ti">👥</span><span class="tl">Usuarios</span></button>
 </nav>
 
@@ -52,12 +56,14 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=2026-12-24b"></script>
-<script src="auth.js?v=2026-12-24b"></script>
-<script src="schedule.js?v=2026-12-24b"></script>
-<script src="data.js?v=2026-12-24b"></script>
-<script src="store.js?v=2026-12-24b"></script>
-<script src="app.js?v=2026-12-24b"></script>
-<script src="engage.js?v=2026-12-24b"></script>
+<script src="config.js?v=2026-12-24c"></script>
+<script src="auth.js?v=2026-12-24c"></script>
+<script src="schedule.js?v=2026-12-24c"></script>
+<script src="data.js?v=2026-12-24c"></script>
+<script src="store.js?v=2026-12-24c"></script>
+<script src="app.js?v=2026-12-24c"></script>
+<script src="engage.js?v=2026-12-24c"></script>
+<script src="resumen2026.js?v=2026-12-24c"></script>
+<script src="extras.js?v=2026-12-24c"></script>
 </body>
 </html>

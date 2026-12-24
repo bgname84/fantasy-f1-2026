@@ -1,8 +1,9 @@
 // ============================================================
-//  FANTASY F1 2026 — lógica y vistas
+//  FANTASY F1 — lógica y vistas (la temporada la define data.js)
 // ============================================================
 const Store = window.Store;
 const CFG = window.FF1_CONFIG || {};
+const YEAR = (window.SEASON_DATA && window.SEASON_DATA.year) || new Date().getFullYear();   // temporada en curso
 let S = null;            // estado actual (Store.state())
 let user = localStorage.getItem("ff1_user") || null;     // código de jugador
 let viewAsPlayer = localStorage.getItem("ff1_view_player") === "1"; // admin viendo como jugador
@@ -27,7 +28,7 @@ const dispName = d => { const s = seatOf(d); return s ? s.current : d; };
 const dispLast = d => { const s = seatOf(d); return s ? s.current : lastName(d); };
 const exLabel = d => { const s = seatOf(d); return s ? " (ex " + lastName(d) + ")" : ""; };
 const fullLabel = d => dispName(d) + exLabel(d);
-// Colores oficiales de las escuderías 2026
+// Colores oficiales de las escuderías
 const TEAM_COLORS = {
   "MERCEDES": "#27F4D2", "RED BULL": "#3671C6", "FERRARI": "#E8002D",
   "ASTON MARTIN": "#229971", "WILLIAMS": "#64C4FF", "MCLAREN": "#FF8000",
@@ -126,7 +127,7 @@ async function of1Get(path, tries) {
 async function fromOpenF1(race, sprint) {
   const ourDate = (raceTimes(race).race || "").slice(0, 10);
   if (!ourDate) return null;
-  const sessions = of1Cache.races || (of1Cache.races = await of1Get("/sessions?year=2026&session_name=Race"));
+  const sessions = of1Cache.races || (of1Cache.races = await of1Get(`/sessions?year=${YEAR}&session_name=Race`));
   if (!sessions) { of1Cache.races = null; return null; }
   const rs = sessions.find(s => (s.date_start || "").slice(0, 10) === ourDate);
   if (!rs) return null;
@@ -204,12 +205,12 @@ async function fromOpenF1(race, sprint) {
 async function fromJolpica(race, sprint) {
   let round = null;
   const ourDate = (raceTimes(race).race || "").slice(0, 10);
-  const sched = ourDate ? await apiFetch("https://api.jolpi.ca/ergast/f1/2026.json?limit=100", true) : null;
+  const sched = ourDate ? await apiFetch(`https://api.jolpi.ca/ergast/f1/${YEAR}.json?limit=100`, true) : null;
   const hit = apiRaces(sched).find(r => r.date === ourDate);
   if (hit) round = +hit.round;
   if (!round) round = raceTimes(race).apiRound;
   if (!round) return null;
-  const base = `https://api.jolpi.ca/ergast/f1/2026/${round}`;
+  const base = `https://api.jolpi.ca/ergast/f1/${YEAR}/${round}`;
   const [rr, ss] = await Promise.all([
     apiFetch(base + "/results.json?limit=100", true),
     sprint ? apiFetch(base + "/sprint.json?limit=100", true) : Promise.resolve(null),
@@ -392,7 +393,7 @@ async function exportResultsExcel() {
     wsO["!cols"] = [{ wch: 13 }, { wch: 20 }, { wch: 14 }, { wch: 6 }, { wch: 10 }, { wch: 7 }, { wch: 4 }, { wch: 4 }, { wch: 5 }, { wch: 7 }];
     XLSX.utils.book_append_sheet(wb, wsO, "Resultados oficiales");
 
-    XLSX.writeFile(wb, `Fantasy F1 2026 - Resultados (${scored.length} carreras).xlsx`);
+    XLSX.writeFile(wb, `Fantasy F1 ${YEAR} - Resultados (${scored.length} carreras).xlsx`);
     toast("Excel descargado ✔", "ok");
   } catch (e) { console.error(e); toast("No se pudo generar el Excel (revisa tu conexión).", "err"); }
 }
@@ -634,9 +635,12 @@ function viewTabla(v) {
   sentCard(v);
   v.appendChild(el("h2", "section", `🏆 Tabla general · ${scoredRaces().length} carreras corridas`));
 
-  // podio
+  if (!scoredRaces().length) {
+    v.appendChild(el("div", "notice", `La temporada ${S.year} todavía no arranca: todos empiezan en 0. La tabla se llena con la primera carrera.`));
+  }
+  // podio (solo cuando ya hay puntos)
   const pod = el("div", "podium");
-  const order = [rows[1], rows[0], rows[2]];
+  const order = scoredRaces().length ? [rows[1], rows[0], rows[2]] : [];
   const cls = ["p2", "p1", "p3"], pr = [pz.p2, pz.p1, pz.p3], lbl = ["2°", "1°", "3°"];
   order.forEach((r, i) => {
     if (!r) return;
@@ -653,16 +657,17 @@ function viewTabla(v) {
   const wrap = el("div", "matrix");
   let h = '<table class="standings"><thead><tr><th>#</th><th>Jugador</th>';
   done.forEach(r => h += `<th class="num race-col" title="${esc(r.name)}">R${r.round}${raceSprint(r) ? "ⓢ" : ""}</th>`);
-  h += '<th class="num">TOTAL</th></tr></thead><tbody>';
+  h += '<th class="num">TOTAL</th><th class="num gap" title="Diferencia con el líder">DIF</th></tr></thead><tbody>';
+  const lead = rows.length ? rows[0].total : 0;
   rows.forEach(r => {
     const me = r.code === user ? " me" : "";
-    h += `<tr class="${me.trim()}"><td><span class="rank ${r.place <= 3 ? "r" + r.place : ""}">${r.place}</span></td><td>${esc(r.name)}</td>`;
+    h += `<tr class="${(me + (r.place === 1 && lead > 0 ? " lead" : "")).trim()}"><td><span class="rank ${r.place <= 3 ? "r" + r.place : ""}">${r.place}</span></td><td>${esc(r.name)}</td>`;
     done.forEach(rc => h += `<td class="num race-col">${playerRacePts(rc.name, r.code) || ""}</td>`);
-    h += `<td class="num"><b>${r.total}</b></td></tr>`;
+    h += `<td class="num tot"><b>${r.total}</b></td><td class="num gap">${lead > 0 ? (r.total === lead ? "líder" : "−" + (lead - r.total)) : "—"}</td></tr>`;
   });
   h += "</tbody></table>";
   wrap.innerHTML = h; card.appendChild(wrap);   // wrap = .matrix: scroll en escritorio, ajustado en móvil
-  card.appendChild(el("div", "legend", '<span>ⓢ = carrera sprint</span><span>Premios: 60% / 30% / 10% del bote</span>'));
+  card.appendChild(el("div", "legend", '<span>ⓢ = carrera sprint</span><span>DIF = puntos detrás del líder</span><span>Premios: 60% / 30% / 10% del bote</span>'));
   v.appendChild(card);
   evolutionChart(v);
 }

@@ -301,6 +301,8 @@
   function closingCard(v) {
     const pend = pendRaces();
     if (!pend.length) return;
+    // Solo tiene sentido en la recta final: al inicio de la temporada todos eligen libremente.
+    if (!ranRaces().length || pend.length > 6) return;
     const card = el("div", "card");
     card.appendChild(el("h2", null, "🔮 El cierre está escrito"));
     card.appendChild(el("div", "muted small",
@@ -607,7 +609,7 @@
     const open = pendRaces()[0];
     const f = feasibility(user);
     const L = [];
-    L.push(`🏁 FANTASY F1 2026 — ${playerName(user)}`);
+    L.push(`🏁 FANTASY F1 ${S.year} — ${playerName(user)}`);
     L.push(`${me.place}º de ${st.length} · ${me.total} pts${mv ? ` (${mv > 0 ? "▲" : "▼"}${Math.abs(mv)})` : ""}`);
     if (last) {
       // rejilla de la última carrera, sólo si ya cerró (no revela alineaciones abiertas)

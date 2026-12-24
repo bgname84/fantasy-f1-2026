@@ -1,13 +1,23 @@
 // ============================================================
 //  STORE — capa de almacenamiento
-//  La historia 2026 vive en data.js (igual para todos).
-//  El "overlay" guarda SOLO los cambios nuevos (picks futuros,
-//  resultados que captures, pagos). Puede persistir en:
+//  La semilla de la temporada vive en data.js (igual para todos).
+//  El "overlay" guarda SOLO los cambios nuevos (picks, resultados
+//  que captures, pagos). Puede persistir en:
 //    - localStorage  (modo local, por defecto)
 //    - Supabase      (modo compartido online)
+//
+//  TEMPORADAS EN LA MISMA BASE: desde 2027 cada fila lleva el año
+//  por delante ("2027:AUSTRALIA", "2027:BG"). Las filas de 2026 no
+//  llevan prefijo y NO se tocan: siguen sirviendo al archivo /2026/.
+//  Compartido entre temporadas (sin prefijo): "__roster__" (usuarios
+//  y claves) y "__prefs__" (preferencias de cada usuario, p. ej. tema).
 // ============================================================
 (function () {
   const SEED = window.SEASON_DATA;
+  const PFX = SEED.year + ":";
+  const SHARED = ["__roster__", "__prefs__"];
+  const toKey = k => SHARED.indexOf(k) !== -1 ? k : PFX + k;          // llave de la app -> llave en la base
+  const fromKey = k => SHARED.indexOf(k) !== -1 ? k : (String(k).indexOf(PFX) === 0 ? String(k).slice(PFX.length) : null);
 
   // ---- merge: SEED + overlay -> estado completo ----
   function buildState(overlay) {
@@ -61,6 +71,9 @@
     Object.keys(seatEdits).forEach(d => { seats[d] = Object.assign({}, seats[d], seatEdits[d]); });
     Object.keys(seats).forEach(d => { if (!seats[d].current) delete seats[d]; });
 
+    // ---- Preferencias por usuario (race_meta "__prefs__"): hoy solo el tema ----
+    const prefs = ((overlay.raceMeta || {})["__prefs__"] || {}).edits || {};
+
     const creds = {};
     SEED.players.forEach(p => { if (seedCreds[p.code]) creds[p.code] = seedCreds[p.code]; });
     Object.keys(rosterEdits).forEach(code => { if (rosterEdits[code].password) creds[code] = rosterEdits[code].password; });
@@ -74,6 +87,7 @@
       players,
       creds,
       rosterEdits,
+      prefs,
       pagos: SEED.pagos,
       calendar,
       picks,
@@ -98,7 +112,7 @@
 
   // ---------------- Local adapter ----------------
   function LocalStore() {
-    const KEY = "ff1_overlay_2026";
+    const KEY = "ff1_overlay_" + SEED.year;
     let overlay = emptyOverlay();
     let listeners = [];
     function load() {
@@ -152,16 +166,18 @@
     }
     async function pull() {
       const ov = emptyOverlay();
+      // Solo las filas de ESTA temporada (prefijo del año). Se filtra en la base
+      // para no chocar con el tope de 1000 filas por consulta al juntarse dos años.
       const [pk, rs, rm, pm] = await Promise.all([
-        sb.from("picks").select("*"),
-        sb.from("results").select("*"),
+        sb.from("picks").select("*").like("race", PFX + "%"),
+        sb.from("results").select("*").like("race", PFX + "%"),
         sb.from("race_meta").select("*"),
-        sb.from("payments").select("*"),
+        sb.from("payments").select("*").like("player", PFX + "%"),
       ]);
-      (pk.data || []).forEach(r => { ov.picks[r.race] = ov.picks[r.race] || {}; ov.picks[r.race][r.player] = r.drivers; });
-      (rs.data || []).forEach(r => { ov.results[r.race] = ov.results[r.race] || {}; ov.results[r.race][r.driver] = r.data; });
-      (rm.data || []).forEach(r => { ov.raceMeta[r.race] = r.data; });
-      (pm.data || []).forEach(r => { ov.payments[r.player] = r.data; });
+      (pk.data || []).forEach(r => { const k = fromKey(r.race); if (k == null) return; ov.picks[k] = ov.picks[k] || {}; ov.picks[k][r.player] = r.drivers; });
+      (rs.data || []).forEach(r => { const k = fromKey(r.race); if (k == null) return; ov.results[k] = ov.results[k] || {}; ov.results[k][r.driver] = r.data; });
+      (rm.data || []).forEach(r => { const k = fromKey(r.race); if (k == null) return; ov.raceMeta[k] = r.data; });
+      (pm.data || []).forEach(r => { const k = fromKey(r.player); if (k == null) return; ov.payments[k] = r.data; });
       // Si la base no responde (proyecto pausado, sin red) NO se pisa lo que ya
       // habia: la app sigue mostrando la temporada que viaja en data.js.
       const failed = [pk, rs, rm, pm].some(x => x.error);
@@ -188,33 +204,33 @@
       state() { return buildState(overlay); },
       onChange(f) { listeners.push(f); },
       async setPicks(race, player, drivers) {
-        await sb.from("picks").upsert({ race, player, drivers }); await pull(); listeners.forEach(f => f());
+        await sb.from("picks").upsert({ race: toKey(race), player, drivers }); await pull(); listeners.forEach(f => f());
       },
       async setResult(race, driver, data) {
         const cur = (overlay.results[race] || {})[driver] || {};
-        await sb.from("results").upsert({ race, driver, data: Object.assign({}, cur, data) });
+        await sb.from("results").upsert({ race: toKey(race), driver, data: Object.assign({}, cur, data) });
         await pull(); listeners.forEach(f => f());
       },
       async setResultsBulk(race, entries) {
         const rows = entries.map(({ driver, data }) => {
           const cur = (overlay.results[race] || {})[driver] || {};
-          return { race, driver, data: Object.assign({}, cur, data) };
+          return { race: toKey(race), driver, data: Object.assign({}, cur, data) };
         });
         if (rows.length) await sb.from("results").upsert(rows);
         await pull(); listeners.forEach(f => f());
       },
       async clearResult(race, driver) {
-        await sb.from("results").delete().match({ race, driver }); await pull(); listeners.forEach(f => f());
+        await sb.from("results").delete().match({ race: toKey(race), driver }); await pull(); listeners.forEach(f => f());
       },
       async setRaceMeta(race, data) {
         if (data && data.edits) await pull();   // roster: leer lo más fresco antes de fundir por-código
         const cur = overlay.raceMeta[race] || {};
-        await sb.from("race_meta").upsert({ race, data: mergeMeta(cur, data) });
+        await sb.from("race_meta").upsert({ race: toKey(race), data: mergeMeta(cur, data) });
         await pull(); listeners.forEach(f => f());
       },
       async setPayment(player, data) {
         const cur = overlay.payments[player] || {};
-        await sb.from("payments").upsert({ player, data: Object.assign({}, cur, data) });
+        await sb.from("payments").upsert({ player: PFX + player, data: Object.assign({}, cur, data) });
         await pull(); listeners.forEach(f => f());
       },
     };
