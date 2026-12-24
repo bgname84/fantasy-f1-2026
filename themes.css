@@ -1,0 +1,180 @@
+/* ============================================================
+   TEMAS — cada usuario elige el suyo (🎨 tema, arriba a la derecha).
+   Se aplican con <html data-theme="boxes|day|poster">.
+   Solo cambian colores y forma; los datos son los mismos.
+   ============================================================ */
+
+/* ---------- piezas comunes a los tres temas ---------- */
+.who a{white-space:nowrap}
+td.gap,th.gap{font-size:12px;color:var(--muted);white-space:nowrap}
+td.tot{font-size:15px}
+@media(max-width:560px){
+  table.standings td:last-child,table.standings th:last-child{font-size:12px}
+  table.standings td.tot{font-size:15px}
+  .tabs .tl{font-size:9px}
+  .tabs button{padding:6px 1px}
+}
+/* las gráficas siempre sobre fondo oscuro (sus líneas son claras) */
+.chartwrap svg text{fill:#9aa1b0}
+
+/* selector de tema */
+.themeopts{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.themeopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;
+  background:var(--panel2);color:var(--txt);border:2px solid var(--line);border-radius:14px;padding:12px}
+.themeopt.on{border-color:var(--red)}
+.themeopt .tsw{display:flex;flex:none}
+.themeopt .tsw i{width:18px;height:34px;display:block;border:1px solid rgba(128,128,128,.45)}
+.themeopt .tsw i:first-child{border-radius:6px 0 0 6px}
+.themeopt .tsw i:last-child{border-radius:0 6px 6px 0}
+.themeopt .tinfo{display:flex;flex-direction:column;flex:1;min-width:0}
+.themeopt .tcheck{color:var(--red);font-weight:900;font-size:18px;width:18px}
+
+/* portada (Inicio y Resumen) */
+.hero{border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;background:var(--panel);border:1px solid var(--line);
+  border-left:5px solid var(--red)}
+.hero-l{font-size:11px;letter-spacing:2px;font-weight:800;text-transform:uppercase;color:var(--red)}
+.hero-n{font-size:24px;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.1;margin-top:2px}
+.hero-big{font-size:54px;font-weight:900;font-style:italic;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+.hero-big span{font-size:15px;letter-spacing:1px;text-transform:uppercase;margin-left:8px}
+.hero-s{font-size:13px;color:var(--muted);margin-top:6px}
+.hero-s b{color:var(--txt)}
+
+/* resumen 2026 */
+.hlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.hl{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hl .k{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.hl .v{font-size:22px;font-weight:900;font-style:italic;margin-top:2px}
+.hl .s{font-size:12.5px;color:var(--muted);line-height:1.3}
+.rlist{margin-top:10px}
+.rrow{padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.rrow:last-child{border-bottom:none}
+.rnum{display:inline-block;min-width:34px;color:var(--red);font-weight:900;font-style:italic}
+.rpod i{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;
+  font-style:normal;font-size:11px;font-weight:800;color:#111;margin-left:6px}
+.rpod i:first-child{margin-left:0}
+.rpod .pp1{background:#ffd24a}.rpod .pp2{background:#c9d2dc}.rpod .pp3{background:#d9a06b}
+
+/* ============================================================
+   TEMA 1 · MURO DE BOXES — oscuro, tipo pantalla de tiempos
+   ============================================================ */
+[data-theme="boxes"]{--bg:#0b0c10;--panel:#14161d;--panel2:#1b1e27;--line:#2a2e3a;--radius:8px;--purple:#c9a2ff;--gapc:#7fe0a0}
+[data-theme="boxes"] .card,[data-theme="boxes"] .teamcard,[data-theme="boxes"] .pod,[data-theme="boxes"] .hl{border-radius:8px}
+[data-theme="boxes"] .btn,[data-theme="boxes"] .input,[data-theme="boxes"] .big-select,[data-theme="boxes"] select.sel{border-radius:8px}
+[data-theme="boxes"] table{font-variant-numeric:tabular-nums}
+[data-theme="boxes"] table.standings td{border-bottom-color:#20232d}
+[data-theme="boxes"] table.standings tbody td:nth-child(2){font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+[data-theme="boxes"] table.standings tbody td:first-child{box-shadow:inset 4px 0 0 #3a3f4d}
+[data-theme="boxes"] table.standings tbody tr:nth-child(1) td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+[data-theme="boxes"] table.standings tbody tr:nth-child(2) td:first-child{box-shadow:inset 4px 0 0 var(--silver)}
+[data-theme="boxes"] table.standings tbody tr:nth-child(3) td:first-child{box-shadow:inset 4px 0 0 var(--bronze)}
+[data-theme="boxes"] table.standings tbody tr.me td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+[data-theme="boxes"] .rank{border-radius:5px}
+[data-theme="boxes"] td.gap{color:var(--gapc)}
+[data-theme="boxes"] tr.lead td.gap{color:var(--purple);font-weight:700}
+[data-theme="boxes"] .hero{background:#000;border-color:var(--line);border-left-color:var(--red);display:grid;
+  grid-template-columns:1fr auto;column-gap:14px;align-items:center}
+[data-theme="boxes"] .hero-l,[data-theme="boxes"] .hero-n,[data-theme="boxes"] .hero-s{grid-column:1}
+[data-theme="boxes"] .hero-big{grid-column:2;grid-row:1 / span 3;text-align:right;color:var(--purple);margin:0}
+[data-theme="boxes"] .hero-big span{display:block;font-size:11px;margin:2px 0 0;color:var(--muted)}
+[data-theme="boxes"] .hl .v{color:var(--purple)}
+[data-theme="boxes"] h2.section{letter-spacing:1.5px}
+
+/* ============================================================
+   TEMA 2 · DÍA DE CARRERA — claro, máximo contraste
+   ============================================================ */
+[data-theme="day"]{--bg:#f6f4ef;--panel:#ffffff;--panel2:#f1eee7;--line:#dcd8cd;--red:#d10600;--red-d:#a80500;
+  --txt:#15161c;--muted:#585c68;--gold:#b98900;--silver:#7d8793;--bronze:#b06a2c;--green:#127a3a;--amber:#a25f00}
+[data-theme="day"] body{background-image:none}
+[data-theme="day"] .topbar{background:#fff;border-bottom-color:var(--red)}
+[data-theme="day"] .topbar::after{opacity:.9}
+[data-theme="day"] .tabs button.active{color:var(--txt)}
+[data-theme="day"] .tabs button:hover{color:var(--txt)}
+[data-theme="day"] .card{box-shadow:0 1px 3px rgba(21,22,28,.06)}
+[data-theme="day"] .card:hover{border-color:#c9c4b6}
+[data-theme="day"] .btn:hover{border-color:#b9b4a6}
+[data-theme="day"] tbody tr:hover{background:rgba(21,22,28,.03)}
+[data-theme="day"] tr.me{background:rgba(209,6,0,.08)}
+[data-theme="day"] .drv{border-bottom-color:rgba(21,22,28,.06)}
+[data-theme="day"] .drv:hover{background:rgba(21,22,28,.04)}
+[data-theme="day"] .teamcard .tname{color:var(--txt)}
+[data-theme="day"] .drv.picked .dn::after{color:var(--txt)}
+[data-theme="day"] .rank{color:var(--txt)}
+[data-theme="day"] .rank.r1,[data-theme="day"] .rank.r2,[data-theme="day"] .rank.r3{color:#fff}
+[data-theme="day"] .pod{background:#fff}
+[data-theme="day"] .pod.p1{box-shadow:0 6px 20px rgba(185,137,0,.18)}
+[data-theme="day"] .badge.sprint{background:#fdeccb;color:#8a5200}
+[data-theme="day"] .badge.done{background:#d9f2e2;color:#0d6a31}
+[data-theme="day"] .badge.upcoming{background:#ebe8e0;color:#585c68}
+[data-theme="day"] .badge.locked{background:#fbdcdc;color:#a31212}
+[data-theme="day"] .badge.cancelled{background:#e6e3db;color:#777}
+[data-theme="day"] .err{color:#b3140e}
+[data-theme="day"] .matrix td.c0{color:#b5b0a3}
+[data-theme="day"] .cdbanner{background:#fff}
+[data-theme="day"] .cdtimer{background:#15161c;color:#fff;border-color:#15161c}
+[data-theme="day"] .cdtimer .err{color:#ff8a80}
+[data-theme="day"] .actionsbar{background:#fff;border-color:#c9c4b6;box-shadow:0 6px 18px rgba(21,22,28,.12)}
+[data-theme="day"] .toast{box-shadow:0 8px 24px rgba(21,22,28,.18)}
+[data-theme="day"] .modal-bg{background:rgba(21,22,28,.55)}
+[data-theme="day"] .chip b{color:var(--txt)}
+[data-theme="day"] .chip.me{background:rgba(209,6,0,.10)}
+[data-theme="day"] .warnbox{background:#fdf0d5;border-color:#e0b458}
+[data-theme="day"] .warnbox b{color:#7a4a00}
+[data-theme="day"] .betabar b,[data-theme="day"] .betabar a{color:#6d28d9}
+[data-theme="day"] .medal.on{border-color:#b9a2f0;background:linear-gradient(180deg,#efe9ff,#fff)}
+[data-theme="day"] .chartwrap{background:#15161c;border-radius:12px;padding:8px}
+[data-theme="day"] .pip{background:#d6d2c6}
+[data-theme="day"] .pip.used{background:var(--red)}
+[data-theme="day"] .pip.full{background:var(--amber)}
+[data-theme="day"] .hero{background:var(--red);border:none;color:#fff;border-radius:20px;padding:18px 20px}
+[data-theme="day"] .hero-l{color:#fff;opacity:.92}
+[data-theme="day"] .hero-s,[data-theme="day"] .hero-s b{color:#fff}
+[data-theme="day"] .btn.primary{box-shadow:0 4px 14px rgba(209,6,0,.22)}
+@media(max-width:560px){
+  [data-theme="day"] .tabs{background:#fff}
+  [data-theme="day"] .tabs button.active{background:rgba(209,6,0,.10)}
+}
+
+/* ============================================================
+   TEMA 3 · PÓSTER DE GRAN PREMIO — rojo, grande y atrevido
+   ============================================================ */
+[data-theme="poster"]{--bg:#0a0a0c;--panel:#15161b;--panel2:#1e2027;--line:#2c2e37;--radius:6px;--flag:#ffd24a}
+[data-theme="poster"] body{background-image:none}
+[data-theme="poster"] .topbar{background:var(--red);border-bottom-color:#0a0a0c}
+[data-theme="poster"] .topbar::after{background:linear-gradient(105deg,transparent 30%,#0a0a0c 30% 42%,transparent 42% 52%,#0a0a0c 52% 60%,transparent 60%);opacity:.35}
+[data-theme="poster"] .brand-sub{color:#fff}
+[data-theme="poster"] .who{color:#ffe1de}
+[data-theme="poster"] .who b,[data-theme="poster"] .who a{color:#fff}
+[data-theme="poster"] .who a{text-decoration:underline}
+[data-theme="poster"] h2.section{font-size:26px;border-left:none;padding:6px 14px 6px 12px;display:inline-block;
+  background:linear-gradient(100deg,var(--red) 0 92%,transparent 92.5%);color:#fff;padding-right:34px}
+[data-theme="poster"] .card{border-radius:6px 6px 18px 18px;border-top:4px solid var(--red)}
+[data-theme="poster"] .card h2{font-style:italic;font-weight:900;text-transform:uppercase}
+[data-theme="poster"] .pod{border-radius:6px 6px 16px 16px;border-width:0;border-top:5px solid var(--line)}
+[data-theme="poster"] .pod.p1{border-top-color:var(--gold)}
+[data-theme="poster"] .pod.p2{border-top-color:var(--silver)}
+[data-theme="poster"] .pod.p3{border-top-color:var(--bronze)}
+[data-theme="poster"] .pod .pts{font-size:30px;font-weight:900;font-style:italic}
+[data-theme="poster"] .pod .nm{text-transform:uppercase;font-style:italic;font-weight:900}
+[data-theme="poster"] tr.me{background:rgba(255,210,74,.14)}
+[data-theme="poster"] tr.me td:nth-child(2){color:var(--flag);font-weight:700}
+[data-theme="poster"] td.tot{font-size:17px;font-style:italic}
+[data-theme="poster"] .btn{border-radius:6px;text-transform:uppercase;font-style:italic;font-weight:900;letter-spacing:.5px}
+[data-theme="poster"] .cdbanner{background:var(--panel);border-left-width:8px;border-radius:6px}
+[data-theme="poster"] .cdrace{font-size:26px}
+[data-theme="poster"] .hero{border:none;border-radius:6px;padding:22px 20px 46px;color:#fff;
+  background:linear-gradient(174deg,var(--red) 0 80%,transparent 80.4%)}
+[data-theme="poster"] .hero-l{color:#fff;letter-spacing:3px}
+[data-theme="poster"] .hero-n{font-size:34px}
+[data-theme="poster"] .hero-big{font-size:104px;letter-spacing:-2px}
+[data-theme="poster"] .hero-big span{font-size:18px;letter-spacing:1px}
+[data-theme="poster"] .hero-s{color:#fff;font-size:14px}
+[data-theme="poster"] .hero-s b{color:var(--flag)}
+[data-theme="poster"] .hl{border-radius:6px;border-left:4px solid var(--red)}
+[data-theme="poster"] .hl .v{font-size:28px}
+[data-theme="poster"] .rnum{font-size:16px}
+@media(max-width:560px){
+  [data-theme="poster"] h2.section{font-size:19px}
+  [data-theme="poster"] .tabs button.active{background:var(--red)}
+  [data-theme="poster"] .tabs button.active .tl{color:#fff}
+  [data-theme="poster"] .hero-big{font-size:88px}
+}
