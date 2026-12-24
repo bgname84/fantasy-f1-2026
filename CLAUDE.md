@@ -10,14 +10,14 @@ Un push a `main` = publicado en ~1 minuto. No hay staging: prueba antes en local
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | Estructura, pestañas (Cierre, Tabla, Mi equipo, Pilotos, Resultados, Pagos) y orden de scripts |
+| `index.html` | Estructura, pestañas (Inicio, Tabla, Mi equipo, Pilotos, Resultados, Pagos y Usuarios, esta solo para admins) y orden de scripts |
 | `config.js` | URL + anon key de Supabase, `ADMINS`, `SEATS` (etiqueta de sustitutos), `READ_ONLY` |
 | `auth.js` | Códigos de acceso por jugador (control ligero). **Nunca los copies a chats ni documentos** |
 | `schedule.js` | Horarios oficiales en UTC y `apiRound`; el cierre = inicio de Clasificación (o Sprint Quali) |
 | `data.js` | Semilla de la temporada: puntos, equipos, calendario, jugadores, picks y resultados. Generado: no se edita a mano |
 | `store.js` | Estado = semilla + overlay (Supabase o localStorage). Si la base no responde, muestra la semilla |
 | `app.js` | Lógica y vistas base, cargador de resultados oficiales (OpenF1 / Jolpica), export a Excel |
-| `engage.js` + `engage.css` | Pestaña "Cierre", viabilidad, duelos, logros, récords, compartir. Solo lee; se carga después de `app.js` |
+| `engage.js` + `engage.css` | Pestaña "Inicio" (antes "Cierre"), viabilidad, duelos, logros, récords, compartir. Solo lee; se carga después de `app.js` |
 | `beta/index.html` | Solo redirige a la raíz (había una beta en esa ruta; ya es la versión única) |
 | `backup/2026/` | Copia de las tablas de Supabase al cierre de 2026 (sin credenciales) |
 | `supabase/schema.sql` | Esquema de la base |

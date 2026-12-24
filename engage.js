@@ -1,5 +1,5 @@
 // ============================================================
-//  MOTOR DE ENGANCHE (pestaña Cierre, estadísticas, logros)
+//  MOTOR DE ENGANCHE (pestaña Inicio, estadísticas, logros)
 //  Todo se calcula en el navegador con los datos que YA existen
 //  (data.js + Supabase). No crea tablas nuevas ni escribe nada.
 //  Se carga DESPUES de app.js y reutiliza sus helpers globales.
@@ -655,7 +655,7 @@
     v.appendChild(card);
   }
 
-  // --- VISTA NUEVA: pestaña "Cierre" ---
+  // --- VISTA NUEVA: pestaña "Inicio" ---
   function viewStats(v) {
     clearCache();
     v.appendChild(countdownBanner());   // es la portada: el cierre de inscripcion va hasta arriba

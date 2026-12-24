@@ -293,3 +293,6 @@ body{background-image:radial-gradient(1100px 460px at 80% -10%,rgba(225,6,0,.08)
 
 /* selección enviada pero incompleta (menos pilotos que el límite) */
 .sentchip.partial{border-color:var(--amber);color:var(--amber)}
+
+/* pestaña solo para admins (Usuarios): respetar hidden aunque el botón sea flex */
+.tabs button[hidden]{display:none}

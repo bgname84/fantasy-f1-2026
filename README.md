@@ -18,7 +18,7 @@ Hecha con HTML/JS puro — **sin instalar nada**. La temporada 2026 completa ya 
   sus pilotos; solo el administrador puede hacer cambios.
 - **🔑 Acceso por jugador** — cada quien entra con su **nombre + código** y solo puede editar
   **sus** pilotos .
-- **🔮 Cierre** — portada: contador al cierre, quién falta por enviar, viabilidad de tus usos,
+- **🏠 Inicio** — portada: contador al cierre, quién falta por enviar, viabilidad de tus usos,
   duelos, logros, récords y texto para compartir.
 - **🏆 Tabla** — ranking general, podio con premios (60/30/10%) y desglose por carrera.
 - **🏎️ Mi equipo** — cada jugador elige sus pilotos para la próxima carrera. La app:
@@ -31,6 +31,7 @@ Hecha con HTML/JS puro — **sin instalar nada**. La temporada 2026 completa ya 
   piloto. Los puntos se calculan solos con el sistema oficial F1. Cierras la carrera y los
   jugadores ya no pueden cambiar sus picks.
 - **💵 Pagos** — control de cuotas y cálculo del bote y premios.
+- **👥 Usuarios** (solo admins) — agregar usuarios nuevos, quitar o restaurar jugadores y cambiar claves. Quitar no borra nada: el historial se conserva.
 
 ---
 
@@ -121,7 +122,7 @@ y subir la carpeta `app/` a la web (GitHub Pages). 10 minutos:
 ```
 index.html · styles.css · engage.css
 app.js      ← lógica y vistas base
-engage.js   ← pestaña Cierre, estadísticas, logros
+engage.js   ← pestaña Inicio, estadísticas, logros
 store.js    ← guardado (local o Supabase); si la base no responde muestra data.js
 config.js   ← configuración (Supabase, admins, sustitutos, solo lectura)
 auth.js     ← códigos de acceso

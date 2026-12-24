@@ -9,7 +9,7 @@ let viewAsPlayer = localStorage.getItem("ff1_view_player") === "1"; // admin vie
 let admin = false;                                       // se calcula en render() según whitelist
 const ADMINS = (window.FF1_CONFIG && window.FF1_CONFIG.ADMINS) || [];
 const canBeAdmin = code => ADMINS.includes(code);
-let tab = "stats";   // la beta abre en "Cierre"
+let tab = "stats";   // la app abre en "Inicio"
 let ui = { equipoRace: null, equipoPlayer: null, resRace: null, pilotosAll: false };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -510,7 +510,12 @@ function render() {
   const v = $("#view"); v.innerHTML = "";
   if (!user) { showLogin(); return; }
   $("#loginModal").hidden = true;   // garantiza ocultar el modal cuando ya hay usuario
-  const VIEWS = Object.assign({ tabla: viewTabla, equipo: viewEquipo, pilotos: viewPilotos, resultados: viewResultados, pagos: viewPagos }, window.FF1_VIEWS || {});
+  // pestaña "Usuarios": solo la ven los administradores
+  const tu = $("#tabUsuarios");
+  if (tu) tu.hidden = !admin;
+  if (tab === "usuarios" && !admin) tab = "stats";
+  $("#tabs").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
+  const VIEWS = Object.assign({ tabla: viewTabla, equipo: viewEquipo, pilotos: viewPilotos, resultados: viewResultados, pagos: viewPagos, usuarios: viewUsuarios }, window.FF1_VIEWS || {});
   (VIEWS[tab] || VIEWS.tabla)(v);
 }
 
@@ -1167,14 +1172,13 @@ function viewPagos(v) {
     card.appendChild(el("div", "small muted", "Toca el estado para marcar pagado/pendiente (admin)."));
   }
   v.appendChild(card);
-
-  if (admin) viewGestionParticipantes(v);
 }
 
-// ---------- gestión de participantes (admin) ----------
-function viewGestionParticipantes(v) {
+// ---------- pestaña Usuarios (solo admin): agregar, quitar, restaurar, claves ----------
+function viewUsuarios(v) {
+  if (!admin) return;
+  v.appendChild(el("h2", "section", "👥 Usuarios"));
   const card = el("div", "card");
-  card.appendChild(el("h2", "section", "👥 Gestión de participantes"));
 
   // agregar
   const addBar = el("div", "row");
@@ -1185,11 +1189,12 @@ function viewGestionParticipantes(v) {
     const name = nameI.value.trim(), pass = normPass(passI.value);
     if (name.length < 2) { toast("Escribe el nombre", "err"); return; }
     if (pass.length < 3) { toast("La clave debe tener al menos 3 caracteres", "err"); return; }
+    if (S.players.some(p => normName(p.fullName) === normName(name))) { toast("Ya hay un usuario con ese nombre", "err"); return; }
     const code = genCode(name);
     await saveRosterEdit(code, { added: true, active: true, fullName: name, shortName: name.split(" ")[0], password: pass });
-    toast("Participante agregado ✔", "ok"); nameI.value = ""; passI.value = ""; render();
+    toast("Usuario agregado ✔", "ok"); nameI.value = ""; passI.value = ""; render();
   };
-  addBar.appendChild(wrapLabel("Nuevo participante", nameI));
+  addBar.appendChild(wrapLabel("Nuevo usuario", nameI));
   addBar.appendChild(wrapLabel("Clave", passI));
   addBar.appendChild(addBtn);
   card.appendChild(addBar);
@@ -1208,7 +1213,7 @@ function viewGestionParticipantes(v) {
     const active = e.active !== false;
     const clave = (S.creds || {})[code] || e.password || "—";
     const tr = el("tr");
-    const nameTd = el("td"); nameTd.innerHTML = active ? esc(name) : `<span style="text-decoration:line-through;opacity:.5">${esc(name)}</span> <span class="small err">removido</span>`;
+    const nameTd = el("td"); nameTd.innerHTML = active ? esc(name) : `<span style="text-decoration:line-through;opacity:.5">${esc(name)}</span> <span class="small err">quitado</span>`;
     const claveTd = el("td"); claveTd.innerHTML = `<code style="font-size:13px">${esc(String(clave))}</code>`;
     const actTd = el("td");
     const chBtn = el("button", "btn", "✏️"); chBtn.title = "Cambiar clave"; chBtn.onclick = () => adminChangePass(code, name);
@@ -1221,10 +1226,10 @@ function viewGestionParticipantes(v) {
       rmBtn.onclick = async () => {
         if (active) {
           const hasHistory = S.calendar.some(r => (S.picks[r.name] || {})[code]) || (S.payments[code] || {}).paid;
-          if (hasHistory && !(await confirmModal(`${name} tiene participación registrada (picks o pago). Si lo quitas, desaparecerá de la tabla y del bote. ¿Continuar?`))) return;
+          if (hasHistory && !(await confirmModal(`${name} tiene participación registrada (picks o pago). Si lo quitas, desaparecerá de la tabla y del bote, pero su historial se conserva y lo puedes restaurar aquí mismo. ¿Continuar?`))) return;
         }
         await saveRosterEdit(code, { active: !active });
-        toast(active ? "Participante removido" : "Restaurado", "ok"); render();
+        toast(active ? "Usuario quitado" : "Usuario restaurado", "ok"); render();
       };
       actTd.appendChild(rmBtn);
     }
@@ -1233,7 +1238,7 @@ function viewGestionParticipantes(v) {
   });
   tbl.appendChild(tb);
   const wrap = el("div", "matrix"); wrap.appendChild(tbl); card.appendChild(wrap);
-  card.appendChild(el("div", "small muted", "Cambia la clave de cualquiera, agrega o quita participantes. Los administradores no se pueden quitar."));
+  card.appendChild(el("div", "small muted", "Agrega usuarios nuevos, quita o restaura a cualquiera y cambia claves. Quitar no borra nada: el historial se conserva. Los administradores no se pueden quitar."));
   v.appendChild(card);
 }
 
